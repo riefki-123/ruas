@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Judul Halaman Dinamis -->
+    <title>{% block title %}Ruang Aspirasi{% endblock %}</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Memuat file CSS menggunakan tag static Django -->
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <!-- Arahkan logo ke halaman utama -->
+                <a href="{% url 'home' %}" class="logo">Ruang Aspirasi</a>
+            </div>
+            <div class="nav-right">
+                <div class="nav-links">
+                    <!-- Gunakan URL dinamis dari Django -->
+                    <a href="{% url 'home' %}" class="nav-link">Beranda</a>
+                    <a href="{% url 'aspiration-create' %}" class="nav-link">Ajukan Aspirasi</a>
+                    <a href="{% url 'my-aspirations' %}" class="nav-link">Aspirasi Saya</a>
+                </div>
+                <div class="user-info">
+                    <!-- Tampilkan nama user yang sedang login -->
+                    <span class="welcome-text">Halo, {{ user.first_name }}!</span>
+                    <!-- Form Logout dengan metode POST -->
+                    <form action="{% url 'logout' %}" method="post" style="display: inline; margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">Logout</button>
+                    </form>
+                </div>
+            </div>
+            <button class="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Blok konten utama yang akan diisi oleh template anak -->
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Memuat file JS menggunakan tag static Django -->
+    <script src="{% static 'assets/js/main.js' %}"></script>
+
+    <!-- Blok untuk script tambahan per halaman -->
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html>

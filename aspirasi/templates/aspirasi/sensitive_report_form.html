@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Laporan Sensitif</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; }
+        .disclaimer { background-color: #fff3cd; border: 1px solid #ffeeba; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .user-info { background-color: #e9ecef; padding: 10px; border-radius: 5px; }
+        form p { display: flex; flex-direction: column; margin-bottom: 15px; }
+        label { margin-bottom: 5px; font-weight: bold; }
+        input, textarea { padding: 8px; font-size: 1em; }
+        button { padding: 10px 15px; cursor: pointer; background-color: #dc3545; color: white; border: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>Formulir Laporan Kekerasan Seksual</h2>
+
+    <div class="disclaimer">
+        <h4>Perhatian!</h4>
+        <p>Anda sedang mengakses formulir pelaporan khusus. Semua informasi yang Anda kirimkan akan ditangani dengan **kerahasiaan tingkat tinggi** oleh tim khusus penanganan kekerasan seksual.</p>
+        <p>Laporan ini **wajib** menyertakan identitas Anda untuk keperluan verifikasi dan tindak lanjut. Identitas Anda tidak akan dipublikasikan.</p>
+    </div>
+
+    <div class="user-info">
+        <p>Laporan ini akan dikirimkan atas nama:</p>
+        <ul>
+            <li><strong>Nama:</strong> {{ user.get_full_name }}</li>
+            <li><strong>NPM:</strong> {{ user.npm }}</li>
+            <li><strong>Email:</strong> {{ user.email }}</li>
+        </ul>
+    </div>
+    <br>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Kirim Laporan Rahasia</button>
+    </form>
+    <p><a href="{% url 'home' %}">Batal dan kembali ke Beranda</a></p>
+</body>
+</html>

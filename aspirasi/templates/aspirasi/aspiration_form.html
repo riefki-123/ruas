@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajukan Aspirasi Baru</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; }
+        form p { display: flex; flex-direction: column; margin-bottom: 15px; }
+        label { margin-bottom: 5px; font-weight: bold; }
+        input, textarea, select { padding: 8px; font-size: 1em; }
+        button { padding: 10px 15px; cursor: pointer; background-color: #007bff; color: white; border: none; border-radius: 5px; }
+        .help-text { font-size: 0.9em; color: #666; }
+    </style>
+</head>
+<body>
+    <h2>Formulir Pengajuan Aspirasi</h2>
+    <p>Sampaikan aspirasi Anda melalui formulir di bawah ini.</p>
+    <hr>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Kirim Aspirasi</button>
+    </form>
+    <p><a href="{% url 'home' %}">Kembali ke Beranda</a></p>
+</body>
+</html>
