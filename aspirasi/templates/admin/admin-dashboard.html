@@ -1,0 +1,139 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="{% static 'assets/css/admin.css' %}">
+    <title>Dashboard Admin - Ruang Aspirasi</title>
+</head>
+<body>
+    <div id="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="sidebar-title">Ruang Aspirasi</h2>
+                <p class="admin-name">{{ user.get_full_name }}</p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active">
+                        <a href="{% url 'admin-dashboard' %}" class="nav-link">
+                            <span class="nav-icon">📊</span> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'admin:aspirasi_aspiration_changelist' %}" class="nav-link">
+                            <span class="nav-icon">📝</span> Moderasi
+                        </a>
+                    </li>
+                    </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header">
+                <h1 class="page-title">Dashboard Admin</h1>
+                <p class="page-subtitle">Ringkasan aktivitas platform dan tugas moderasi</p>
+            </header>
+
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card stat-card-primary">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Total Aspirasi</h3>
+                            <p class="stat-number">{{ stats.total_aspirations }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-warning">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Menunggu Review</h3>
+                            <p class="stat-number">{{ stats.pending_aspirations }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-success">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Disetujui</h3>
+                            <p class="stat-number">{{ stats.approved_aspirations }}</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-card-error">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-content">
+                            <h3 class="stat-title">Ditolak</h3>
+                            <p class="stat-number">{{ stats.rejected_aspirations }}</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="dashboard-widget moderation-widget">
+                    <div class="widget-header">
+                        <h2 class="widget-title">Antrian Moderasi</h2>
+                        <span class="widget-badge">{{ stats.pending_aspirations }}</span>
+                    </div>
+                    <div class="widget-content">
+                        <div class="table-container">
+                            <table class="moderation-table">
+                                <thead>
+                                    <tr>
+                                        <th>Judul Aspirasi</th>
+                                        <th>Kategori</th>
+                                        <th>Tanggal Masuk</th>
+                                        <th>Tindakan</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in moderation_queue %}
+                                    <tr>
+                                        <td><div class="aspiration-title">{{ item.title|truncatechars:50 }}</div></td>
+                                        <td><span class="category-badge category-saran">{{ item.category.name }}</span></td>
+                                        <td>{{ item.created_at|date:"d F Y" }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{% url 'admin:aspirasi_aspiration_change' item.pk %}" class="btn btn-detail">Lihat Detail</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; padding: 20px;">Tidak ada aspirasi yang menunggu moderasi.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="dashboard-widget chart-widget">
+                    <div class="widget-header"><h2 class="widget-title">Aspirasi per Kategori</h2></div>
+                    <div class="widget-content">
+                        <div class="chart-container" id="category-chart">
+                            </div>
+                    </div>
+                </section>
+
+                <section class="dashboard-widget activity-widget">
+                    <div class="widget-header"><h2 class="widget-title">Aktivitas Terbaru</h2></div>
+                    <div class="widget-content">
+                        <div class="activity-feed">
+                            {% for activity in recent_activity %}
+                            <div class="activity-item">
+                                <div class="activity-action">Mahasiswa mengajukan aspirasi baru: "{{ activity.title|truncatechars:60 }}"</div>
+                                <div class="activity-timestamp">{{ activity.created_at|timesince }} yang lalu</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="{% static 'assets/js/mains.js' %}"></script>
+</body>
+</html>

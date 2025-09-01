@@ -6,11 +6,13 @@ from .views import (
     MyAspirationsView,
     AspirationDetailView,
     vote_aspirasi,
-    SensitiveReportCreateView
+    SensitiveReportCreateView,
+    AdminDashboardView
 )
 
 urlpatterns = [
     path('', HomeView.as_view(), name='home'),
+    path('dashboard/', AdminDashboardView.as_view(), name='admin-dashboard'),
     path('aspirasi/ajukan/', AspirationCreateView.as_view(), name='aspiration-create'),
     path('aspirasi/saya/', MyAspirationsView.as_view(), name='my-aspirations'),
     path('aspirasi/<int:pk>/', AspirationDetailView.as_view(), name='aspiration-detail'),

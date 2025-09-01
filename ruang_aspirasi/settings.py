@@ -124,6 +124,7 @@ AUTH_USER_MODEL = 'aspirasi.User'
 # Arahkan pengguna ke halaman utama ('/') setelah login
 LOGIN_REDIRECT_URL = '/'
 
+LOGIN_URL = 'login'
 # Arahkan pengguna ke halaman login setelah logout
 LOGOUT_REDIRECT_URL = 'login'
 

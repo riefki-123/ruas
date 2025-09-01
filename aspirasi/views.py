@@ -3,7 +3,7 @@ from django.urls import reverse_lazy
 from django.views import generic
 from django.db.models import Count, Q
 # Impor LoginRequiredMixin untuk membatasi akses hanya untuk user yang sudah login
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required 
 from .forms import CustomUserCreationForm, AspirationForm, CommentForm, SensitiveReportForm
@@ -178,4 +178,41 @@ class SensitiveReportCreateView(LoginRequiredMixin, generic.CreateView):
         """ Menambahkan data user ke konteks agar bisa ditampilkan di template. """
         context = super().get_context_data(**kwargs)
         context['user'] = self.request.user
+        return context
+    
+class AdminRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_staff
+    
+class AdminDashboardView(LoginRequiredMixin, AdminRequiredMixin, generic.TemplateView):
+    template_name = 'admin/admin-dashboard.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # 1. Mengambil Data Statistik
+        total_aspirations = Aspiration.objects.count()
+        pending_aspirations = Aspiration.objects.filter(status='PENDING').count()
+        
+        context['stats'] = {
+            'total_aspirations': total_aspirations,
+            'pending_aspirations': pending_aspirations,
+            'approved_aspirations': Aspiration.objects.filter(status='APPROVED').count(),
+            'rejected_aspirations': Aspiration.objects.filter(status='REJECTED').count(),
+        }
+
+        # 2. Mengambil Antrian Moderasi (5 terbaru)
+        context['moderation_queue'] = Aspiration.objects.filter(status='PENDING').select_related('category').order_by('-created_at')[:5]
+
+        # 3. Mengambil Data untuk Chart Kategori
+        category_data = Category.objects.annotate(
+            aspiration_count=Count('aspiration')
+        ).filter(aspiration_count__gt=0).order_by('-aspiration_count')
+        
+        context['chart_labels'] = [category.name for category in category_data]
+        context['chart_data'] = [category.aspiration_count for category in category_data]
+
+        # 4. Mengambil Aktivitas Terbaru (5 aspirasi terbaru)
+        context['recent_activity'] = Aspiration.objects.order_by('-created_at')[:5]
+        
         return context
